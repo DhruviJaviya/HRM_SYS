@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Time Off - DayFlow HRMS">
+    <title>Time Off - DayFlow HRMS</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body {
+            background: #f5f7fa;
+        }
+
+        .timeoff-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .apply-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .apply-btn:hover {
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray);
+            margin-top: 0.25rem;
+        }
+
+        .requests-container {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .request-card {
+            border: 2px solid var(--lighter);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .request-card:hover {
+            border-color: #667eea;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .request-type {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .request-details {
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--lighter);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid var(--lighter);
+            background: white;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="timeoff-container">
+        <a href="/admin-home" class="back-btn">← Back to Dashboard</a>
+
+        <div id="alertContainer"></div>
+
+        <div class="page-header">
+            <h1 class="page-title">Time Off</h1>
+            <button class="apply-btn" onclick="showApplyModal()">📝 Apply for Leave</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-value" id="totalLeaves">20</div>
+                <div class="stat-label">Total Leaves</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" id="usedLeaves">0</div>
+                <div class="stat-label">Used Leaves</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-value" id="remainingLeaves">20</div>
+                <div class="stat-label">Remaining Leaves</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-value" id="pendingRequests">0</div>
+                <div class="stat-label">Pending Requests</div>
+            </div>
+        </div>
+
+        <div class="requests-container">
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem;">Leave Requests</h2>
+
+            <div id="requestsList">
+                <p style="text-align: center; padding: 2rem; color: var(--gray);">No leave requests yet. Click "Apply
+                    for Leave" to submit a request.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Apply Leave Modal -->
+    <div class="modal" id="applyModal">
+        <div class="modal-content">
+            <div class="modal-header">Apply for Leave</div>
+
+            <div class="form-group">
+                <label class="form-label">Leave Type</label>
+                <select class="form-input" id="leaveType">
+                    <option value="">Select leave type</option>
+                    <option value="Sick Leave">Sick Leave</option>
+                    <option value="Casual Leave">Casual Leave</option>
+                    <option value="Vacation">Vacation</option>
+                    <option value="Personal Leave">Personal Leave</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">From Date</label>
+                <input type="date" class="form-input" id="fromDate">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">To Date</label>
+                <input type="date" class="form-input" id="toDate">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Reason</label>
+                <textarea class="form-input" id="reason" rows="3" placeholder="Enter reason for leave"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeApplyModal()">Cancel</button>
+                <button class="btn-submit" onclick="submitLeave()">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay"></div>
+
+    <script src="/js/utils.js"></script>
+    <script>
+        if (!Utils.requireAuth()) {
+            // Will redirect to login
+        }
+
+        let leaveRequests = [];
+
+        function showApplyModal() {
+            document.getElementById('applyModal').classList.add('show');
+        }
+
+        function closeApplyModal() {
+            document.getElementById('applyModal').classList.remove('show');
+            // Clear form
+            document.getElementById('leaveType').value = '';
+            document.getElementById('fromDate').value = '';
+            document.getElementById('toDate').value = '';
+            document.getElementById('reason').value = '';
+        }
+
+        function submitLeave() {
+            const leaveType = document.getElementById('leaveType').value;
+            const fromDate = document.getElementById('fromDate').value;
+            const toDate = document.getElementById('toDate').value;
+            const reason = document.getElementById('reason').value;
+
+            if (!leaveType || !fromDate || !toDate || !reason) {
+                Utils.showAlert('Please fill in all fields', 'error');
+                return;
+            }
+
+            if (new Date(fromDate) > new Date(toDate)) {
+                Utils.showAlert('From date cannot be after To date', 'error');
+                return;
+            }
+
+            // Calculate days
+            const days = Math.ceil((new Date(toDate) - new Date(fromDate)) / (1000 * 60 * 60 * 24)) + 1;
+
+            const request = {
+                id: Date.now(),
+                leaveType,
+                fromDate,
+                toDate,
+                reason,
+                days,
+                status: 'Pending',
+                appliedOn: new Date().toISOString()
+            };
+
+            leaveRequests.unshift(request);
+            renderRequests();
+            updateStats();
+            closeApplyModal();
+            Utils.showAlert('Leave request submitted successfully!', 'success');
+
+            // Save to localStorage for demo
+            localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
+        }
+
+        function renderRequests() {
+            const container = document.getElementById('requestsList');
+
+            if (leaveRequests.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 2rem; color: var(--gray);">No leave requests yet. Click "Apply for Leave" to submit a request.</p>';
+                return;
+            }
+
+            container.innerHTML = leaveRequests.map(req => {
+                let statusClass = 'status-pending';
+                if (req.status === 'Approved') statusClass = 'status-approved';
+                if (req.status === 'Rejected') statusClass = 'status-rejected';
+
+                return `
+                    <div class="request-card">
+                        <div class="request-header">
+                            <div class="request-type">${req.leaveType}</div>
+                            <span class="status-badge ${statusClass}">${req.status}</span>
+                        </div>
+                        <div class="request-details">
+                            <div><strong>Duration:</strong> ${new Date(req.fromDate).toLocaleDateString('en-IN')} to ${new Date(req.toDate).toLocaleDateString('en-IN')} (${req.days} day${req.days > 1 ? 's' : ''})</div>
+                            <div><strong>Reason:</strong> ${req.reason}</div>
+                            <div style="margin-top: 0.5rem; font-size: 0.875rem;"><strong>Applied on:</strong> ${new Date(req.appliedOn).toLocaleString('en-IN')}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            const approved = leaveRequests.filter(r => r.status === 'Approved');
+            const pending = leaveRequests.filter(r => r.status === 'Pending');
+
+            const usedDays = approved.reduce((sum, r) => sum + r.days, 0);
+            const totalLeaves = 20;
+            const remaining = totalLeaves - usedDays;
+
+            document.getElementById('usedLeaves').textContent = usedDays;
+            document.getElementById('remainingLeaves').textContent = remaining;
+            document.getElementById('pendingRequests').textContent = pending.length;
+        }
+
+        function loadData() {
+            // Load from localStorage for demo
+            const saved = localStorage.getItem('leaveRequests');
+            if (saved) {
+                leaveRequests = JSON.parse(saved);
+            }
+
+            renderRequests();
+            updateStats();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('applyModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeApplyModal();
+            }
+        });
+
+        loadData();
+    </script>
+</body>
+
+</html>

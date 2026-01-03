@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="HRMS Sign In - Secure employee login portal for Odoo India">
+  <title>Sign In - HRMS | Odoo India</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <div class="auth-logo">
+          <img src="/images/logo.png" alt="Odoo India Logo">
+        </div>
+        <div class="company-name">Odoo India</div>
+        <h1 class="auth-card-title">Welcome Back</h1>
+        <p class="auth-card-subtitle">Sign in to your HRMS account</p>
+      </div>
+      
+      <div class="auth-card-body">
+        <div id="alertContainer"></div>
+        
+        <form id="signinForm">
+          <div class="form-group">
+            <label for="loginId" class="form-label">Login ID / Email</label>
+            <div class="form-input-wrapper">
+              <span class="form-input-icon">👤</span>
+              <input 
+                type="text" 
+                id="loginId" 
+                class="form-input" 
+                placeholder="Enter your login ID or email"
+                autocomplete="username"
+                required
+              >
+            </div>
+            <div id="loginIdError" class="form-error"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <div class="form-input-wrapper">
+              <span class="form-input-icon">🔒</span>
+              <input 
+                type="password" 
+                id="password" 
+                class="form-input" 
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              >
+              <button type="button" class="password-toggle">👁</button>
+            </div>
+            <div id="passwordError" class="form-error"></div>
+          </div>
+          
+          <div class="form-group" style="text-align: right;">
+            <a href="/forgot-password" class="link text-sm">Forgot Password?</a>
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-block" id="signinBtn">
+            <span id="btnText">Sign In</span>
+            <span id="btnSpinner" class="spinner" style="display: none;"></span>
+          </button>
+        </form>
+        
+        <div class="divider">or</div>
+        
+        <p class="text-center text-sm text-muted">
+          Don't have an account? Contact your <strong>HR Administrator</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-spinner"></div>
+  </div>
+  
+  <script src="/js/utils.js"></script>
+  <script>
+    // Redirect if already authenticated
+    Utils.redirectIfAuthenticated();
+    
+    // Form submission
+    document.getElementById('signinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      Utils.clearAllErrors();
+      
+      const loginId = document.getElementById('loginId').value.trim();
+      const password = document.getElementById('password').value;
+      
+      // Validation
+      if (!loginId) {
+        Utils.showFieldError('loginId', 'Login ID or Email is required');
+        return;
+      }
+      
+      if (!password) {
+        Utils.showFieldError('password', 'Password is required');
+        return;
+      }
+      
+      // Show loading
+      const signinBtn = document.getElementById('signinBtn');
+      const btnText = document.getElementById('btnText');
+      const btnSpinner = document.getElementById('btnSpinner');
+      
+      signinBtn.disabled = true;
+      btnText.style.display = 'none';
+      btnSpinner.style.display = 'inline-block';
+      
+      try {
+        const response = await API.login(loginId, password);
+        
+        if (response.success) {
+          // Save token and user data
+          Utils.saveToken(response.token);
+          Utils.saveUser(response.employee);
+          
+          // Check if first login
+          if (response.employee.isFirstLogin) {
+            Utils.showAlert('Please change your password to continue', 'warning');
+            setTimeout(() => {
+              window.location.href = '/change-password';
+            }, 1500);
+          } else {
+            Utils.showAlert('Login successful! Redirecting...', 'success');
+            setTimeout(() => {
+              window.location.href = '/dashboard';
+            }, 1000);
+          }
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        
+        if (error.errors && Array.isArray(error.errors)) {
+          // Show validation errors
+          error.errors.forEach(err => {
+            if (err.field === 'loginId') {
+              Utils.showFieldError('loginId', err.message);
+            } else if (err.field === 'password') {
+              Utils.showFieldError('password', err.message);
+            }
+          });
+        } else {
+          // Show general error
+          Utils.showAlert(error.message || 'Login failed. Please try again.', 'error');
+        }
+      } finally {
+        signinBtn.disabled = false;
+        btnText.style.display = 'inline';
+        btnSpinner.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>

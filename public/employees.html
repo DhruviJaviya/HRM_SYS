@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Employees - DayFlow HRMS">
+    <title>Employees - DayFlow HRMS</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body {
+            background: #f5f7fa;
+        }
+
+        .employees-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .add-btn:hover {
+            opacity: 0.9;
+        }
+
+        .search-filter {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 2px solid var(--lighter);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .employees-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .employee-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .employee-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .status-present {
+            color: #10b981;
+        }
+
+        .status-leave {
+            color: #3b82f6;
+        }
+
+        .status-absent {
+            color: #f59e0b;
+        }
+
+        .employee-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+        }
+
+        .employee-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark);
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .employee-role {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            text-transform: capitalize;
+        }
+
+        .employee-department {
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+
+        .employee-details {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--lighter);
+            font-size: 0.875rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-label {
+            color: var(--gray);
+        }
+
+        .detail-value {
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="employees-container">
+        <a href="/admin-home" class="back-btn">← Back to Dashboard</a>
+
+        <div id="alertContainer"></div>
+
+        <div class="page-header">
+            <h1 class="page-title">Employees</h1>
+            <a href="/signup" class="add-btn">➕ Add Employee</a>
+        </div>
+
+        <div class="search-filter">
+            <div style="position: relative;">
+                <span
+                    style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--gray);">🔍</span>
+                <input type="text" class="search-input" id="searchInput"
+                    placeholder="Search by name, ID, department, or email..." oninput="filterEmployees()">
+            </div>
+        </div>
+
+        <div class="employees-grid" id="employeesGrid">
+            <!-- Employee cards will be inserted here -->
+        </div>
+
+        <div id="noResults" class="no-results" style="display: none;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+            <h3>No employees found</h3>
+            <p>Try adjusting your search criteria</p>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay"></div>
+
+    <script src="/js/utils.js"></script>
+    <script>
+        if (!Utils.requireAuth()) {
+            // Will redirect to login
+        }
+
+        let allEmployees = [];
+
+        const STATUS_ICONS = {
+            'Present': '🟢',
+            'On Leave': '✈️',
+            'Absent': '🟡',
+            'Not Checked In': '🟡'
+        };
+
+        const STATUS_CLASSES = {
+            'Present': 'status-present',
+            'On Leave': 'status-leave',
+            'Absent': 'status-absent',
+            'Not Checked In': 'status-absent'
+        };
+
+        function getStatusIcon(status) {
+            return STATUS_ICONS[status] || '🟡';
+        }
+
+        function getStatusClass(status) {
+            return STATUS_CLASSES[status] || 'status-absent';
+        }
+
+        function createEmployeeCard(employee) {
+            const initials = Utils.getInitials(employee.fullName);
+            const status = employee.attendanceStatus || 'Not Checked In';
+
+            return `
+                <div class="employee-card" onclick="viewEmployee('${employee._id}')">
+                    <div class="status-indicator ${getStatusClass(status)}" title="${status}">
+                        ${getStatusIcon(status)}
+                    </div>
+                    <div class="employee-avatar">${initials}</div>
+                    <div class="employee-name">${employee.fullName}</div>
+                    <div class="employee-role">${employee.role}</div>
+                    <div class="employee-department">${employee.department || 'No Department'}</div>
+                    <div class="employee-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Login ID</span>
+                            <span class="detail-value">${employee.loginId}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Email</span>
+                            <span class="detail-value" style="font-size: 0.75rem;">${employee.email}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Status</span>
+                            <span class="detail-value">${status}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderEmployees(employees) {
+            const grid = document.getElementById('employeesGrid');
+            const noResults = document.getElementById('noResults');
+
+            if (employees.length === 0) {
+                grid.innerHTML = '';
+                noResults.style.display = 'block';
+            } else {
+                grid.innerHTML = employees.map(emp => createEmployeeCard(emp)).join('');
+                noResults.style.display = 'none';
+            }
+        }
+
+        function filterEmployees() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+
+            if (!query) {
+                renderEmployees(allEmployees);
+                return;
+            }
+
+            const filtered = allEmployees.filter(emp => {
+                return emp.fullName.toLowerCase().includes(query) ||
+                    emp.loginId.toLowerCase().includes(query) ||
+                    emp.email.toLowerCase().includes(query) ||
+                    (emp.department && emp.department.toLowerCase().includes(query));
+            });
+
+            renderEmployees(filtered);
+        }
+
+        function viewEmployee(employeeId) {
+            window.location.href = `/employee-profile?id=${employeeId}`;
+        }
+
+        async function loadEmployees() {
+            try {
+                Utils.showLoading();
+                const response = await API.getAllEmployees();
+
+                if (!response.success) {
+                    throw new Error(response.message || 'Failed to load employees');
+                }
+
+                allEmployees = response.employees || [];
+
+                // Check for search query in URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const searchQuery = urlParams.get('search');
+
+                if (searchQuery) {
+                    document.getElementById('searchInput').value = searchQuery;
+                    filterEmployees();
+                } else {
+                    renderEmployees(allEmployees);
+                }
+
+                Utils.hideLoading();
+            } catch (error) {
+                console.error('Load employees error:', error);
+                Utils.hideLoading();
+                Utils.showAlert(error.message || 'Failed to load employees', 'error');
+            }
+        }
+
+        loadEmployees();
+    </script>
+</body>
+
+</html>

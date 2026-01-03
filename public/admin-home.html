@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin Dashboard - DayFlow HRMS">
+    <title>Admin Home - DayFlow HRMS</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body {
+            margin: 0;
+            background: #f5f7fa;
+        }
+
+        /* Top Navigation */
+        .admin-top-nav {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .company-logo {
+            height: 40px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background: #f5f7fa;
+            color: #667eea;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .avatar-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            min-width: 200px;
+            display: none;
+            z-index: 1001;
+        }
+
+        .avatar-dropdown.show {
+            display: block;
+            animation: fadeIn 0.2s;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: var(--dark);
+            border-bottom: 1px solid var(--lighter);
+        }
+
+        .dropdown-item:first-child {
+            border-radius: 0.75rem 0.75rem 0 0;
+        }
+
+        .dropdown-item:last-child {
+            border-radius: 0 0 0.75rem 0.75rem;
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: #f5f7fa;
+        }
+
+        /* Bottom Bar */
+        .bottom-bar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            position: sticky;
+            bottom: 0;
+            z-index: 999;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 2px solid var(--lighter);
+            border-radius: 2rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .add-employee-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.2s;
+        }
+
+        .add-employee-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Main Content */
+        .admin-content {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: calc(100vh - 200px);
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .quick-actions {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-decoration: none;
+            color: var(--dark);
+            transition: background 0.2s;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-btn:hover {
+            background: #f5f7fa;
+        }
+
+        .action-icon {
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top Navigation -->
+    <nav class="admin-top-nav">
+        <img src="/images/logo.png" alt="Company Logo" class="company-logo">
+
+        <div class="nav-menu">
+            <a href="/employees" class="nav-link">Employees</a>
+            <a href="/attendance" class="nav-link">Attendance</a>
+            <a href="/time-off" class="nav-link">Time Off</a>
+        </div>
+
+        <div class="user-avatar" id="userAvatar" onclick="toggleDropdown()">
+            AD
+        </div>
+
+        <div class="avatar-dropdown" id="avatarDropdown">
+            <div class="dropdown-item" onclick="goToProfile()">👤 My Profile</div>
+            <div class="dropdown-item" onclick="logout()">🚪 Logout</div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="admin-content">
+        <div id="alertContainer"></div>
+
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1 class="welcome-title" id="welcomeMessage">Welcome, Admin! 👋</h1>
+            <p style="opacity: 0.9;">Manage your workforce efficiently with DayFlow HRMS</p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value" id="totalEmployees">0</div>
+                <div class="stat-label">Total Employees</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🟢</div>
+                <div class="stat-value" id="presentToday">0</div>
+                <div class="stat-label">Present Today</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✈️</div>
+                <div class="stat-value" id="onLeave">0</div>
+                <div class="stat-label">On Leave</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🟡</div>
+                <div class="stat-value" id="absent">0</div>
+                <div class="stat-label">Absent</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">Quick Actions</h2>
+
+            <a href="/employees" class="action-btn">
+                <span class="action-icon">👥</span>
+                <div>
+                    <div style="font-weight: 600;">Manage Employees</div>
+                    <div style="font-size: 0.875rem; color: var(--gray);">View and manage all employees</div>
+                </div>
+            </a>
+
+            <a href="/signup" class="action-btn">
+                <span class="action-icon">➕</span>
+                <div>
+                    <div style="font-weight: 600;">Add New Employee</div>
+                    <div style="font-size: 0.875rem; color: var(--gray);">Create a new employee account</div>
+                </div>
+            </a>
+
+            <a href="/attendance" class="action-btn">
+                <span class="action-icon">📅</span>
+                <div>
+                    <div style="font-weight: 600;">Attendance Records</div>
+                    <div style="font-size: 0.875rem; color: var(--gray);">View attendance reports</div>
+                </div>
+            </a>
+
+            <a href="/time-off" class="action-btn">
+                <span class="action-icon">🏖️</span>
+                <div>
+                    <div style="font-weight: 600;">Time Off Requests</div>
+                    <div style="font-size: 0.875rem; color: var(--gray);">Manage leave applications</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="bottom-bar">
+        <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search employees by name, ID, or department..."
+                id="searchInput" onkeyup="searchEmployees()">
+        </div>
+        <button class="add-employee-btn" onclick="window.location.href='/signup'">
+            ➕ Add Employee
+        </button>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay"></div>
+
+    <script src="/js/utils.js"></script>
+    <script>
+        // Require authentication and admin role
+        if (!Utils.requireAuth()) {
+            // Will redirect to login
+        }
+
+        const user = Utils.getUser();
+        if (user && user.role !== 'admin') {
+            // Redirect non-admin users to regular dashboard
+            window.location.href = '/dashboard';
+        }
+
+        function toggleDropdown() {
+            document.getElementById('avatarDropdown').classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (event) {
+            const dropdown = document.getElementById('avatarDropdown');
+            const avatar = document.getElementById('userAvatar');
+
+            if (!avatar.contains(event.target) && !dropdown.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        function goToProfile() {
+            window.location.href = '/admin/profile';
+        }
+
+        function logout() {
+            Utils.clearAuth();
+            window.location.href = '/';
+        }
+
+        function searchEmployees() {
+            const query = document.getElementById('searchInput').value;
+            if (query.length >= 2) {
+                // Navigate to employees page with search query
+                window.location.href = `/employees?search=${encodeURIComponent(query)}`;
+            }
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                const user = Utils.getUser();
+
+                // Update welcome message
+                if (user) {
+                    const firstName = user.fullName.split(' ')[0];
+                    document.getElementById('welcomeMessage').textContent = `Welcome, ${firstName}! 👋`;
+                    document.getElementById('userAvatar').textContent = Utils.getInitials(user.fullName);
+                }
+
+                // Fetch employees data for statistics
+                const response = await API.getAllEmployees();
+
+                if (response.success && response.employees) {
+                    const employees = response.employees;
+
+                    document.getElementById('totalEmployees').textContent = employees.length;
+
+                    // Count attendance (this is placeholder - will be real when attendance API is connected)
+                    const present = employees.filter(e => e.attendanceStatus === 'Present').length;
+                    const onLeave = employees.filter(e => e.attendanceStatus === 'On Leave').length;
+                    const absent = employees.length - present - onLeave;
+
+                    document.getElementById('presentToday').textContent = present;
+                    document.getElementById('onLeave').textContent = onLeave;
+                    document.getElementById('absent').textContent = absent;
+                }
+            } catch (error) {
+                console.error('Failed to load dashboard data:', error);
+                // Show placeholder data
+                document.getElementById('totalEmployees').textContent = '-';
+                document.getElementById('presentToday').textContent = '-';
+                document.getElementById('onLeave').textContent = '-';
+                document.getElementById('absent').textContent = '-';
+            }
+        }
+
+        loadDashboardData();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create new employee account - HRMS Admin Portal">
+    <title>Create Employee - HRMS | Odoo India</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-card-header">
+                <div class="auth-logo">
+                    <img src="/images/logo.png" alt="Odoo India Logo">
+                </div>
+                <div class="company-name">Odoo India</div>
+                <h1 class="auth-card-title">Create Employee</h1>
+                <p class="auth-card-subtitle">Admin / HR Access Only</p>
+            </div>
+
+            <div class="auth-card-body">
+                <div id="alertContainer"></div>
+
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label for="fullName" class="form-label">Full Name</label>
+                        <div class="form-input-wrapper">
+                            <span class="form-input-icon">👤</span>
+                            <input type="text" id="fullName" class="form-input" placeholder="Enter employee's full name"
+                                autocomplete="name" required>
+                        </div>
+                        <div id="fullNameError" class="form-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <div class="form-input-wrapper">
+                            <span class="form-input-icon">✉️</span>
+                            <input type="email" id="email" class="form-input" placeholder="employee@odooindia.com"
+                                autocomplete="email" required>
+                        </div>
+                        <div id="emailError" class="form-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phoneNumber" class="form-label">Phone Number</label>
+                        <div class="form-input-wrapper">
+                            <span class="form-input-icon">📱</span>
+                            <input type="tel" id="phoneNumber" class="form-input" placeholder="10-digit mobile number"
+                                autocomplete="tel" maxlength="10" required>
+                        </div>
+                        <div id="phoneNumberError" class="form-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="form-input-wrapper">
+                            <span class="form-input-icon">🔒</span>
+                            <input type="password" id="password" class="form-input"
+                                placeholder="Create a strong password" autocomplete="new-password" required>
+                            <button type="button" class="password-toggle">👁</button>
+                        </div>
+                        <div id="passwordError" class="form-error"></div>
+
+                        <div class="password-strength">
+                            <div class="password-strength-bar">
+                                <div id="passwordStrengthFill" class="password-strength-fill"></div>
+                            </div>
+                            <div id="passwordStrengthText" class="password-strength-text"></div>
+                        </div>
+
+                        <div class="password-requirements">
+                            <ul id="passwordRequirements">
+                                <li id="req-length">Minimum 8 characters</li>
+                                <li id="req-uppercase">At least one uppercase letter</li>
+                                <li id="req-lowercase">At least one lowercase letter</li>
+                                <li id="req-number">At least one number</li>
+                                <li id="req-special">At least one special character (@#$%&*!)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">Confirm Password</label>
+                        <div class="form-input-wrapper">
+                            <span class="form-input-icon">🔒</span>
+                            <input type="password" id="confirmPassword" class="form-input"
+                                placeholder="Re-enter password" autocomplete="new-password" required>
+                            <button type="button" class="password-toggle">👁</button>
+                        </div>
+                        <div id="confirmPasswordError" class="form-error"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="signupBtn">
+                        <span id="btnText">Create Employee</span>
+                        <span id="btnSpinner" class="spinner" style="display: none;"></span>
+                    </button>
+                </form>
+
+                <div class="divider"></div>
+
+                <p class="text-center text-sm text-muted">
+                    Already have an account? <a href="/" class="link">Sign In</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script>
+        // Password strength indicator
+        document.getElementById('password').addEventListener('input', (e) => {
+            const password = e.target.value;
+            Utils.updatePasswordStrength(password, 'passwordStrengthFill', 'passwordStrengthText');
+
+            // Update requirements checklist
+            const validation = Utils.validatePasswordStrength(password);
+            const reqMap = {
+                minLength: 'req-length',
+                hasUppercase: 'req-uppercase',
+                hasLowercase: 'req-lowercase',
+                hasNumber: 'req-number',
+                hasSpecial: 'req-special'
+            };
+
+            Object.keys(validation.requirements).forEach(req => {
+                const element = document.getElementById(reqMap[req]);
+                if (element) {
+                    if (validation.requirements[req]) {
+                        element.classList.add('valid');
+                    } else {
+                        element.classList.remove('valid');
+                    }
+                }
+            });
+        });
+
+        // Form submission
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            Utils.clearAllErrors();
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Validation
+            let hasError = false;
+
+            if (!fullName || fullName.length < 2) {
+                Utils.showFieldError('fullName', 'Full name must be at least 2 characters');
+                hasError = true;
+            }
+
+            if (!Utils.validateEmail(email)) {
+                Utils.showFieldError('email', 'Please enter a valid email address');
+                hasError = true;
+            }
+
+            if (!Utils.validatePhone(phoneNumber)) {
+                Utils.showFieldError('phoneNumber', 'Phone number must be exactly 10 digits');
+                hasError = true;
+            }
+
+            const passwordValidation = Utils.validatePasswordStrength(password);
+            if (passwordValidation.validCount < 5) {
+                Utils.showFieldError('password', 'Password does not meet all requirements');
+                hasError = true;
+            }
+
+            if (password !== confirmPassword) {
+                Utils.showFieldError('confirmPassword', 'Passwords do not match');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // Show loading
+            const signupBtn = document.getElementById('signupBtn');
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+
+            signupBtn.disabled = true;
+            btnText.style.display = 'none';
+            btnSpinner.style.display = 'inline-block';
+
+            try {
+                const response = await API.createEmployee({
+                    fullName,
+                    email,
+                    phoneNumber,
+                    password,
+                    confirmPassword,
+                    yearOfJoining: new Date().getFullYear()
+                });
+
+                if (response.success) {
+                    Utils.showAlert('Employee created successfully!', 'success');
+
+                    // Show credentials in alert
+                    setTimeout(() => {
+                        alert(`Employee Created!\n\nLogin ID: ${response.employee.loginId}\nTemporary Password: ${response.credentials.temporaryPassword}\n\nCredentials have been sent to the employee's email.`);
+
+                        // Reset form
+                        document.getElementById('signupForm').reset();
+                    }, 500);
+                }
+            } catch (error) {
+                console.error('Signup error:', error);
+
+                if (error.errors && Array.isArray(error.errors)) {
+                    // Show validation errors
+                    error.errors.forEach(err => {
+                        Utils.showFieldError(err.field, err.message);
+                    });
+                } else {
+                    // Show general error
+                    Utils.showAlert(error.message || 'Failed to create employee. Please try again.', 'error');
+                }
+            } finally {
+                signupBtn.disabled = false;
+                btnText.style.display = 'inline';
+                btnSpinner.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>

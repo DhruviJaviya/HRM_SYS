@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin Profile - DayFlow HRMS">
+    <title>My Profile - DayFlow HRMS</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body {
+            background: #f5f7fa;
+        }
+
+        .profile-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .profile-info h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-info p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+            background: white;
+            border-radius: 1rem 1rem 0 0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            border: none;
+            background: white;
+            color: var(--gray);
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: #f5f7fa;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 0 0 1rem 1rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--lighter);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .skill-tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .remove-skill {
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .add-skill-input {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .cert-card {
+            background: #f5f7fa;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .salary-component {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--lighter);
+        }
+
+        .salary-component.total {
+            background: #f5f7fa;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #10b981;
+            border-top: 2px solid var(--dark);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1.5rem;
+        }
+
+        .btn-save:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="profile-container">
+        <a href="/admin-home" class="back-btn">← Back to Dashboard</a>
+
+        <div id="alertContainer"></div>
+
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar" id="profileAvatar">AD</div>
+            <div class="profile-info">
+                <h1 id="profileName">Admin User</h1>
+                <p id="profileDetails">Login ID: - | Email: -</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('overview')">Profile Overview</button>
+            <button class="tab" onclick="switchTab('resume')">Resume</button>
+            <button class="tab" onclick="switchTab('private')">Private Info</button>
+            <button class="tab" onclick="switchTab('salary')">Salary Info</button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content active" id="overview-tab">
+            <div class="info-grid">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" id="fullName" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Login ID</label>
+                    <input type="text" class="form-input" id="loginId" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="email" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mobile No.</label>
+                    <input type="text" class="form-input" id="mobile" value="-">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Company</label>
+                    <input type="text" class="form-input" id="company" value="Odoo India">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Department</label>
+                    <input type="text" class="form-input" id="department" value="-">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Manager</label>
+                    <input type="text" class="form-input" id="manager" value="-">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-input" id="location" value="-">
+                </div>
+            </div>
+        </div>
+
+        <!-- Resume Tab -->
+        <div class="tab-content" id="resume-tab">
+            <div class="form-group">
+                <label class="form-label">Skills</label>
+                <div class="skill-tags" id="skillTags"></div>
+                <div class="add-skill-input">
+                    <input type="text" class="form-input" id="newSkill" placeholder="Add a skill">
+                    <button class="btn-save" onclick="addSkill()" style="margin-top: 0;">Add</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Job Interests</label>
+                <textarea class="form-input" id="jobInterests" rows="3"
+                    placeholder="Describe your job interests"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Hobbies</label>
+                <textarea class="form-input" id="hobbies" rows="3" placeholder="Your hobbies and interests"></textarea>
+            </div>
+
+            <h3 style="margin: 2rem 0 1rem; font-size: 1.25rem; font-weight: 700;">Certifications</h3>
+            <div id="certifications">
+                <p style="color: var(--gray);">No certifications added</p>
+            </div>
+
+            <button class="btn-save" onclick="saveResume()">Save Resume</button>
+        </div>
+
+        <!-- Private Info Tab -->
+        <div class="tab-content" id="private-tab">
+            <div class="info-grid">
+                <div class="form-group">
+                    <label class="form-label">Date of Birth</label>
+                    <input type="date" class="form-input" id="dob">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Gender</label>
+                    <select class="form-input" id="gender">
+                        <option value="">Select</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Marital Status</label>
+                    <select class="form-input" id="maritalStatus">
+                        <option value="">Select</option>
+                        <option value="Single">Single</option>
+                        <option value="Married">Married</option>
+                        <option value="Divorced">Divorced</option>
+                        <option value="Widowed">Widowed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nationality</label>
+                    <input type="text" class="form-input" id="nationality" value="Indian">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Personal Email</label>
+                    <input type="email" class="form-input" id="personalEmail">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date of Joining</label>
+                    <input type="date" class="form-input" id="dateOfJoining">
+                </div>
+                <div class="form-group" style="grid-column: 1/-1;">
+                    <label class="form-label">Address</label>
+                    <textarea class="form-input" id="address" rows="2"></textarea>
+                </div>
+            </div>
+
+            <h3 style="margin: 2rem 0 1rem; font-size: 1.25rem; font-weight: 700;">Bank Details</h3>
+            <div class="info-grid">
+                <div class="form-group">
+                    <label class="form-label">Account Number</label>
+                    <input type="text" class="form-input" id="accountNumber">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Bank Name</label>
+                    <input type="text" class="form-input" id="bankName">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">IFSC Code</label>
+                    <input type="text" class="form-input" id="ifscCode">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Branch</label>
+                    <input type="text" class="form-input" id="branch">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">PAN Number</label>
+                    <input type="text" class="form-input" id="panNumber">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">UAN Number</label>
+                    <input type="text" class="form-input" id="uanNumber">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Employee Code</label>
+                    <input type="text" class="form-input" id="employeeCode">
+                </div>
+            </div>
+
+            <button class="btn-save" onclick="savePrivateInfo()">Save Private Info</button>
+        </div>
+
+        <!-- Salary Info Tab -->
+        <div class="tab-content" id="salary-tab">
+            <div class="form-group">
+                <label class="form-label">Wage Type</label>
+                <input type="text" class="form-input" value="Fixed Wage" readonly>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Enter Wage Amount (₹)</label>
+                <input type="number" class="form-input" id="fixedWage" oninput="calculateSalary()"
+                    placeholder="Enter monthly wage">
+            </div>
+
+            <h3 style="margin: 2rem 0 1rem; font-size: 1.25rem; font-weight: 700;">Salary Breakdown</h3>
+            <div style="background: #f5f7fa; padding: 1.5rem; border-radius: 1rem;">
+                <h4 style="font-weight: 600; margin-bottom: 1rem; color: var(--dark);">Earnings</h4>
+                <div class="salary-component">
+                    <span>Basic (50% of Wage)</span>
+                    <span id="basic">₹ 0</span>
+                </div>
+                <div class="salary-component">
+                    <span>HRA (50% of Basic)</span>
+                    <span id="hra">₹ 0</span>
+                </div>
+                <div class="salary-component">
+                    <span>Standard Allowance</span>
+                    <span id="standardAllowance">₹ 4,167</span>
+                </div>
+                <div class="salary-component">
+                    <span>Performance Bonus (8.33%)</span>
+                    <span id="performanceBonus">₹ 0</span>
+                </div>
+                <div class="salary-component">
+                    <span>LTA (8.333%)</span>
+                    <span id="lta">₹ 0</span>
+                </div>
+                <div class="salary-component">
+                    <span>Fixed Allowance (Remaining)</span>
+                    <span id="fixedAllowance">₹ 0</span>
+                </div>
+
+                <h4 style="font-weight: 600; margin: 1.5rem 0 1rem; color: var(--dark);">Deductions</h4>
+                <div class="salary-component">
+                    <span>PF (12% of Basic)</span>
+                    <span style="color: #ef4444;" id="pf">₹ 0</span>
+                </div>
+                <div class="salary-component">
+                    <span>Professional Tax</span>
+                    <span style="color: #ef4444;" id="professionalTax">₹ 200</span>
+                </div>
+
+                <div class="salary-component total">
+                    <span>Net Salary</span>
+                    <span id="netSalary">₹ 0</span>
+                </div>
+            </div>
+
+            <button class="btn-save" onclick="saveSalary()">Save Salary Info</button>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay"></div>
+
+    <script src="/js/utils.js"></script>
+    <script>
+        if (!Utils.requireAuth()) {
+            // Will redirect to login
+        }
+
+        let skills = [];
+        let currentEmployee = null;
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            document.querySelector(`#${tabName}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function addSkill() {
+            const skillInput = document.getElementById('newSkill');
+            const skill = skillInput.value.trim();
+
+            if (skill && !skills.includes(skill)) {
+                skills.push(skill);
+                renderSkills();
+                skillInput.value = '';
+            }
+        }
+
+        function removeSkill(skill) {
+            skills = skills.filter(s => s !== skill);
+            renderSkills();
+        }
+
+        function renderSkills() {
+            const container = document.getElementById('skillTags');
+            if (skills.length === 0) {
+                container.innerHTML = '<span style="color: var(--gray);">No skills added</span>';
+            } else {
+                container.innerHTML = skills.map(skill =>
+                    `<span class="skill-tag">${skill} <span class="remove-skill" onclick="removeSkill('${skill}')">×</span></span>`
+                ).join('');
+            }
+        }
+
+        function calculateSalary() {
+            const wage = parseFloat(document.getElementById('fixedWage').value) || 0;
+
+            // Calculate components
+            const basic = Math.round(wage * 0.50); // 50% of wage
+            const hra = Math.round(basic * 0.50); // 50% of basic
+            const standardAllowance = 4167;
+            const performanceBonus = Math.round(wage * 0.0833); // 8.33%
+            const lta = Math.round(wage * 0.08333); // 8.333%
+
+            // Calculate known components total
+            const knownTotal = basic + hra + standardAllowance + performanceBonus + lta;
+            const fixedAllowance = Math.max(0, wage - knownTotal);
+
+            // Deductions
+            const pf = Math.round(basic * 0.12); // 12% of basic
+            const professionalTax = 200;
+
+            // Net salary
+            const netSalary = wage - pf - professionalTax;
+
+            // Update UI
+            const formatCurrency = (amount) => {
+                return new Intl.NumberFormat('en-IN', {
+                    style: 'currency',
+                    currency: 'INR',
+                    maximumFractionDigits: 0
+                }).format(amount);
+            };
+
+            document.getElementById('basic').textContent = formatCurrency(basic);
+            document.getElementById('hra').textContent = formatCurrency(hra);
+            document.getElementById('performanceBonus').textContent = formatCurrency(performanceBonus);
+            document.getElementById('lta').textContent = formatCurrency(lta);
+            document.getElementById('fixedAllowance').textContent = formatCurrency(fixedAllowance);
+            document.getElementById('pf').textContent = formatCurrency(pf);
+            document.getElementById('netSalary').textContent = formatCurrency(netSalary);
+        }
+
+        async function loadProfileData() {
+            try {
+                Utils.showLoading();
+                const response = await API.getMe();
+
+                if (!response.success) {
+                    throw new Error(response.message || 'Failed to load profile');
+                }
+
+                currentEmployee = response.employee;
+                const emp = currentEmployee;
+
+                // Header
+                document.getElementById('profileAvatar').textContent = Utils.getInitials(emp.fullName);
+                document.getElementById('profileName').textContent = emp.fullName;
+                document.getElementById('profileDetails').textContent = `Login ID: ${emp.loginId} | Email: ${emp.email}`;
+
+                // Overview
+                document.getElementById('fullName').value = emp.fullName || '';
+                document.getElementById('loginId').value = emp.loginId || '';
+                document.getElementById('email').value = emp.email || '';
+                document.getElementById('mobile').value = emp.phoneNumber || '';
+                document.getElementById('company').value = emp.company || 'Odoo India';
+                document.getElementById('department').value = emp.department || '';
+                document.getElementById('manager').value = emp.manager || '';
+                document.getElementById('location').value = emp.location || '';
+
+                // Resume
+                skills = emp.skills || [];
+                renderSkills();
+                document.getElementById('jobInterests').value = emp.jobInterest || '';
+                document.getElementById('hobbies').value = emp.hobbies || '';
+
+                // Private info
+                if (emp.dateOfBirth) {
+                    document.getElementById('dob').value = new Date(emp.dateOfBirth).toISOString().split('T')[0];
+                }
+                document.getElementById('gender').value = emp.gender || '';
+                document.getElementById('maritalStatus').value = emp.maritalStatus || '';
+                document.getElementById('nationality').value = emp.nationality || 'Indian';
+                document.getElementById('personalEmail').value = emp.personalEmail || '';
+                if (emp.dateOfJoining) {
+                    document.getElementById('dateOfJoining').value = new Date(emp.dateOfJoining).toISOString().split('T')[0];
+                }
+                document.getElementById('address').value = emp.address || '';
+
+                // Bank details
+                if (emp.bankDetails) {
+                    document.getElementById('accountNumber').value = emp.bankDetails.accountNumber || '';
+                    document.getElementById('bankName').value = emp.bankDetails.bankName || '';
+                    document.getElementById('ifscCode').value = emp.bankDetails.ifscCode || '';
+                    document.getElementById('branch').value = emp.bankDetails.branch || '';
+                }
+                document.getElementById('panNumber').value = emp.panNumber || '';
+                document.getElementById('uanNumber').value = emp.uanNumber || '';
+                document.getElementById('employeeCode').value = emp.employeeCode || '';
+
+                // Salary
+                document.getElementById('fixedWage').value = emp.fixedWage || '';
+                calculateSalary();
+
+                Utils.hideLoading();
+            } catch (error) {
+                console.error('Load profile error:', error);
+                Utils.hideLoading();
+                Utils.showAlert(error.message || 'Failed to load profile', 'error');
+            }
+        }
+
+        async function saveResume() {
+            try {
+                Utils.showLoading();
+                const data = {
+                    skills: skills,
+                    jobInterest: document.getElementById('jobInterests').value,
+                    hobbies: document.getElementById('hobbies').value
+                };
+
+                const response = await API.updateMyProfile(data);
+
+                if (response.success) {
+                    Utils.showAlert('Resume updated successfully!', 'success');
+                } else {
+                    throw new Error(response.message);
+                }
+
+                Utils.hideLoading();
+            } catch (error) {
+                Utils.hideLoading();
+                Utils.showAlert(error.message || 'Failed to save resume', 'error');
+            }
+        }
+
+        async function savePrivateInfo() {
+            try {
+                Utils.showLoading();
+                const data = {
+                    dateOfBirth: document.getElementById('dob').value,
+                    gender: document.getElementById('gender').value,
+                    maritalStatus: document.getElementById('maritalStatus').value,
+                    nationality: document.getElementById('nationality').value,
+                    personalEmail: document.getElementById('personalEmail').value,
+                    dateOfJoining: document.getElementById('dateOfJoining').value,
+                    address: document.getElementById('address').value,
+                    bankDetails: {
+                        accountNumber: document.getElementById('accountNumber').value,
+                        bankName: document.getElementById('bankName').value,
+                        ifscCode: document.getElementById('ifscCode').value,
+                        branch: document.getElementById('branch').value
+                    },
+                    panNumber: document.getElementById('panNumber').value,
+                    uanNumber: document.getElementById('uanNumber').value,
+                    employeeCode: document.getElementById('employeeCode').value
+                };
+
+                const response = await API.updateMyProfile(data);
+
+                if (response.success) {
+                    Utils.showAlert('Private information updated successfully!', 'success');
+                } else {
+                    throw new Error(response.message);
+                }
+
+                Utils.hideLoading();
+            } catch (error) {
+                Utils.hideLoading();
+                Utils.showAlert(error.message || 'Failed to save private info', 'error');
+            }
+        }
+
+        async function saveSalary() {
+            // Note: Salary can only be updated by admin for other employees
+            // This is the admin's own profile, so we'll show a message
+            Utils.showAlert('Salary information is auto-calculated. Contact HR to update your wage.', 'info');
+        }
+
+        loadProfileData();
+    </script>
+</body>
+
+</html>
